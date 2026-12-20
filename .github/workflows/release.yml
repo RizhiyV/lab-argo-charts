@@ -1,0 +1,39 @@
+name: Release Helm chart
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'charts/**'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.CHARTS_TOKEN }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
+
+      - name: Install Helm
+        uses: azure/setup-helm@v5.1.0
+        with:
+          version: v4.3.2
+
+      - name: Release chart
+        uses: helm/chart-releaser-action@v1.9.0
+        with:
+          charts: charts/lab-argo-app
+        env:
+          CR_TOKEN: ${{ secrets.CHARTS_TOKEN }}
